@@ -1,0 +1,58 @@
+from flask import Flask, request, redirect, url_for, session, render_template_string
+
+app = Flask(__name__)
+app.secret_key = "mysecretkey"
+
+USERNAME = "admin"
+PASSWORD = "1234"
+
+login_page = """<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="UTF-8"><title>Login</title></head>
+<body>
+<form method="post">
+    <input type="text" name="username" placeholder="Login" required>
+    <input type="password" name="password" placeholder="Parol" required>
+    <button type="submit">Kirish</button>
+</form>
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+</body>
+</html>"""
+
+home_page = """<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="UTF-8"><title>Saytim</title></head>
+<body>
+<h1>Salom, {{ user }}!</h1>
+<p>📢 E’lon: Yangi kurs ochildi!</p>
+<a href="https://t.me/M15_AAA9" target="_blank">Telegram</a> |
+<a href="https://instagram.com/npocmu_070" target="_blank">Instagram</a>
+<br><a href="/logout">Chiqish</a>
+</body>
+</html>"""
+
+@app.route("/", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        user = request.form["username"]
+        pw = request.form["password"]
+        if user == USERNAME and pw == PASSWORD:
+            session["user"] = user
+            return redirect(url_for("home"))
+        else:
+            return render_template_string(login_page, error="Login yoki parol noto‘g‘ri!")
+    return render_template_string(login_page)
+
+@app.route("/home")
+def home():
+    if "user" not in session:
+        return redirect(url_for("login"))
+    return render_template_string(home_page, user=session["user"])
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("login"))
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
